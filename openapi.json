@@ -1,0 +1,732 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Interaction retrieval",
+    "version": "1.0.0",
+    "description": "**Session 1** · Expand **GET /interactions** to explore the contract. No sign-in needed to read.\\n\\nSynthetic retail calls · Local training only. To execute, request a token under Access and paste only its value into Authorize."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "paths": {
+    "/interactions": {
+      "get": {
+        "tags": [
+          "Interactions"
+        ],
+        "summary": "List completed interactions",
+        "description": "Find calls across queues, newest first. Returns one page of metadata. Use the ID for media requests. Requires interactions.read.",
+        "operationId": "listInteractions",
+        "parameters": [
+          {
+            "name": "queue",
+            "description": "Restrict results to one service team.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "billing",
+                "delivery",
+                "returns"
+              ]
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "limit",
+            "description": "Maximum contacts per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 2
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "description": "Pass the previous nextCursor unchanged. Keep the same queue. Stop at null.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "required": false
+          },
+          {
+            "name": "simulate",
+            "description": "Lab only. Force a failure.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "429",
+                "500"
+              ]
+            },
+            "in": "query",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Invalid fields or parameters"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Missing, invalid or expired token"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Rate limit reached"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Wait in seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Service failure"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interactions/{id}": {
+      "get": {
+        "tags": [
+          "Interactions"
+        ],
+        "summary": "Read one interaction",
+        "description": "Check queue and media availability before downloading. Requires interactions.read.",
+        "operationId": "getInteraction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Stable interaction identifier from the list.",
+            "schema": {
+              "type": "string",
+              "example": "int-105"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interaction"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Missing, invalid or expired token"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Interaction or asset unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Interaction or asset unavailable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interactions/{id}/recording": {
+      "get": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Download the call recording",
+        "description": "Returns a synthetic two-speaker WAV file. Requires media.read.",
+        "operationId": "getRecording",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Stable interaction identifier from the list.",
+            "schema": {
+              "type": "string",
+              "example": "int-105"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Missing, invalid or expired token"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "media.read required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "media.read required"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Interaction or asset unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Interaction or asset unavailable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interactions/{id}/transcript": {
+      "get": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Read speaker turns",
+        "description": "Offsets are seconds from call start. Requires media.read. Processing is a fixed example in this lab.",
+        "operationId": "getTranscript",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Stable interaction identifier from the list.",
+            "schema": {
+              "type": "string",
+              "example": "int-105"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Missing, invalid or expired token"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "media.read required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "media.read required"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Interaction or asset unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Interaction or asset unavailable"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Transcript processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Transcript processing"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/token": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Request an access token",
+        "description": "Training credentials only. Use analytics for full access or reader for metadata only. Both use demo-only. Repeat after 900 seconds.",
+        "operationId": "issueToken",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "grant_type",
+                  "client_id",
+                  "client_secret"
+                ],
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "example": "client_credentials",
+                    "enum": [
+                      "client_credentials"
+                    ]
+                  },
+                  "client_id": {
+                    "type": "string",
+                    "example": "analytics"
+                  },
+                  "client_secret": {
+                    "type": "string",
+                    "example": "demo-only"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Invalid fields or parameters"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "example": {
+                    "error": "Invalid client"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Paste the access_token value without quotes."
+      }
+    },
+    "schemas": {
+      "Interaction": {
+        "type": "object",
+        "required": [
+          "id",
+          "queue",
+          "topic",
+          "agentId",
+          "startedAt",
+          "channel",
+          "recordingAvailable",
+          "transcriptStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "int-105"
+          },
+          "queue": {
+            "type": "string",
+            "example": "billing"
+          },
+          "topic": {
+            "type": "string",
+            "example": "refund"
+          },
+          "agentId": {
+            "type": "string",
+            "example": "agent-30"
+          },
+          "startedAt": {
+            "type": "string",
+            "example": "2026-06-15T15:20:00Z",
+            "format": "date-time"
+          },
+          "channel": {
+            "type": "string",
+            "example": "voice"
+          },
+          "recordingAvailable": {
+            "type": "boolean",
+            "example": true
+          },
+          "transcriptStatus": {
+            "type": "string",
+            "example": "ready",
+            "enum": [
+              "ready",
+              "processing"
+            ]
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interaction"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "example": "int-104",
+            "nullable": true
+          }
+        }
+      },
+      "Transcript": {
+        "type": "object",
+        "required": [
+          "id",
+          "turns"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "int-105"
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "speaker",
+                "startSeconds",
+                "text"
+              ],
+              "properties": {
+                "speaker": {
+                  "type": "string",
+                  "example": "customer"
+                },
+                "startSeconds": {
+                  "type": "number",
+                  "example": 0
+                },
+                "text": {
+                  "type": "string",
+                  "example": "I see two charges for my order."
+                }
+              }
+            }
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "scope"
+        ],
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "example": "copy-the-live-value"
+          },
+          "token_type": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "example": 900
+          },
+          "scope": {
+            "type": "string",
+            "example": "interactions.read media.read"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

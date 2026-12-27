@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "ConnectHub | Partner API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Request an access token",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/oauth/token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "oauth",
+            "token"
+          ]
+        },
+        "description": "Training credentials only. Use analytics for full access or reader for metadata only. Both use demo-only. Repeat after 900 seconds.",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"token\", pm.response.code === 200 ? pm.response.json().access_token : \"\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List completed interactions",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/interactions?limit=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "interactions"
+          ],
+          "query": [
+            {
+              "key": "queue",
+              "description": "Restrict results to one service team.",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "description": "Maximum contacts per page.",
+              "value": "2",
+              "disabled": false
+            },
+            {
+              "key": "cursor",
+              "description": "Pass the previous nextCursor unchanged. Keep the same queue. Stop at null.",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "simulate",
+              "description": "Lab only. Force a failure.",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Find calls across queues, newest first. Returns one page of metadata. Use the ID for media requests. Requires interactions.read.",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Read one interaction",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/interactions/{{interactionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "interactions",
+            "{{interactionId}}"
+          ]
+        },
+        "description": "Check queue and media availability before downloading. Requires interactions.read.",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Download the call recording",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/interactions/{{interactionId}}/recording",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "interactions",
+            "{{interactionId}}",
+            "recording"
+          ]
+        },
+        "description": "Returns a synthetic two-speaker WAV file. Requires media.read.",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Read speaker turns",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/interactions/{{interactionId}}/transcript",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "interactions",
+            "{{interactionId}}",
+            "transcript"
+          ]
+        },
+        "description": "Offsets are seconds from call start. Requires media.read. Processing is a fixed example in this lab.",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

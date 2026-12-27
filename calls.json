@@ -1,0 +1,72 @@
+[
+  {
+    "id": "int-105",
+    "queue": "billing",
+    "topic": "refund",
+    "agentId": "agent-30",
+    "startedAt": "2026-06-15T15:20:00Z",
+    "channel": "voice",
+    "recordingAvailable": true,
+    "transcriptStatus": "ready",
+    "lines": [
+      "I see two charges for my order.",
+      "One is a pending hold. It should clear by Friday."
+    ]
+  },
+  {
+    "id": "int-104",
+    "queue": "delivery",
+    "topic": "rescheduled",
+    "agentId": "agent-31",
+    "startedAt": "2026-06-15T14:20:00Z",
+    "channel": "voice",
+    "recordingAvailable": true,
+    "transcriptStatus": "processing",
+    "lines": [
+      "Can I change my delivery day?",
+      "Yes, I have moved it to Tuesday."
+    ]
+  },
+  {
+    "id": "int-103",
+    "queue": "billing",
+    "topic": "credit",
+    "agentId": "agent-32",
+    "startedAt": "2026-06-15T13:20:00Z",
+    "channel": "voice",
+    "recordingAvailable": true,
+    "transcriptStatus": "ready",
+    "lines": [
+      "My loyalty credit is missing.",
+      "I have applied the credit to your next invoice."
+    ]
+  },
+  {
+    "id": "int-102",
+    "queue": "returns",
+    "topic": "label",
+    "agentId": "agent-33",
+    "startedAt": "2026-06-15T12:20:00Z",
+    "channel": "voice",
+    "recordingAvailable": false,
+    "transcriptStatus": "ready",
+    "lines": [
+      "Where do I find my return label?",
+      "Open your order and choose print label."
+    ]
+  },
+  {
+    "id": "int-101",
+    "queue": "billing",
+    "topic": "dispute",
+    "agentId": "agent-34",
+    "startedAt": "2026-06-15T11:20:00Z",
+    "channel": "voice",
+    "recordingAvailable": true,
+    "transcriptStatus": "ready",
+    "lines": [
+      "I don't recognize this payment.",
+      "I will transfer you to our disputes team."
+    ]
+  }
+]
