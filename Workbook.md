@@ -15,12 +15,12 @@ Use the README controls only as needed. Let the learner drive both clients. Comp
 3. Try an absent token, reader credentials on media, an unknown ID and limit 0. Explain 400, 401, 403 and 404 from evidence. Renew an expired token.
 4. Try simulate 429 and 500 separately. Recommend bounded retries, respect Retry-After and identify when to escalate. Compare a processing transcript with a missing asset.
 
-## 3 · Draft a partner contract
+## 3 · Design and document an API as a PM
 Brief — Quality supervisors need every evaluation for a single call, including reviewer role, score out of 100 and completion time. Some calls have never been reviewed. Partners may lack evaluation access. Do not implement before review.
-1. Have the learner choose a resource, method, permission and empty-result behavior. Compare design-first and code-first workflows.
+1. Role-play discovery with the partner. Identify the user, workflow, minimum data, volume, freshness, permissions, success measure and exclusions. Record assumptions separately. Compare extending interaction metadata with adding a dedicated endpoint. Defend a choice using client effort, response size, privacy and compatibility. Choose a resource, method, parameters, pagination policy and empty-result behavior. Compare design-first and code-first workflows.
 2. Ask for a plain-English field table with types, requiredness, boundaries, descriptions and examples. Have AI show the same field as YAML indentation and JSON braces. Locate paths, components, schemas and security in the existing contract.
 3. Learner dictates or visually edits a draft. Coach creates a separate preview, validates OpenAPI syntax and references with a validator and renders Swagger. Learner reviews success and error examples, then repairs one deliberately mismatched example.
-4. Review as a new partner. Agree on compatibility, ownership, version history, release checks and contract tests. Coach handles implementation and verifies live responses against the approved contract.
+4. Review as a new partner. Hand engineering a one-page design brief with the rationale, open questions and a requirement, expected behavior and test for each scenario including multiple reviews, no reviews, missing call and denied access. Agree on compatibility, ownership, version history, release checks and contract tests. Coach handles implementation and verifies live responses against the approved contract.
 
 ## 4 · Assess Twilio Voice
 At session time verify current official documentation starting at https://www.twilio.com/docs/voice/api/recording and record dated citations. Never assume mock behavior applies. Separate documented facts, assumptions and questions for the provider.
